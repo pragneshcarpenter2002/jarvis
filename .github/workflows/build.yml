@@ -19,7 +19,15 @@ jobs:
         with:
           gradle-version: 8.7
       - name: Build
-        run: gradle -p proj assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          gradle -p proj assembleDebug --stacktrace 2>&1 | tee build.log
+      - name: Show errors in summary
+        if: failure()
+        run: |
+          echo "### Build errors" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^e: |What went wrong|error:|Execution failed|Caused by' -A4 build.log | head -80 | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         with:
           name: PragneshJarvis-debug-apk
