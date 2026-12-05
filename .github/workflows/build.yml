@@ -10,7 +10,7 @@ jobs:
       - name: Unzip project
         run: |
           mkdir proj
-          unzip -q PragneshJarvis6_Stage1.zip -d proj
+          unzip -q "$(ls PragneshJarvis6_Stage*.zip | sort -V | tail -1)" -d proj
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
